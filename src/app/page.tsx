@@ -72,6 +72,7 @@ export default function HomePage() {
 
   const timersRef = useRef<number[]>([]);
   const tickerRef = useRef<number | null>(null);
+  const outputSectionRef = useRef<HTMLElement | null>(null);
 
   const clearTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -88,6 +89,17 @@ export default function HomePage() {
 
   const scrollToTopConfig = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const scrollToOutputOnMobile = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      window.requestAnimationFrame(() => {
+        outputSectionRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      });
+    }
   };
 
   const handleSelectPreset = (presetId: string) => {
@@ -120,6 +132,7 @@ export default function HomePage() {
     setActiveStep(4);
     setResultRunId((id) => id + 1);
     setResult(DEMO_SAMPLE_RESULT);
+    scrollToOutputOnMobile();
   };
 
   const handleAutoReplaceAll = () => {
@@ -160,6 +173,7 @@ export default function HomePage() {
     setLiveSeconds(0);
     setActiveStep(1);
     setResult(null);
+    scrollToOutputOnMobile();
 
     const startedMs = Date.now();
     tickerRef.current = window.setInterval(() => {
@@ -216,11 +230,11 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-porcelain pb-12">
       {/* 顶部导航栏 */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <header className="border-b border-zinc-200/80 bg-white/90 backdrop-blur-md lg:sticky lg:top-0 lg:z-30">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:px-6 sm:py-3">
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-sm ${
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-sm ${
                 isXhs ? "bg-coral-500" : "bg-cobalt-600"
               }`}
             >
@@ -228,14 +242,17 @@ export default function HomePage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-zinc-900">
+                <h1 className="whitespace-nowrap text-base font-extrabold tracking-tight text-zinc-900">
                   爆款工坊 AI
                 </h1>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                  Idea2Post Agent · V1.0.3 生图主体精调版
+                <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                  <span className="sm:hidden">V1.0.4</span>
+                  <span className="hidden sm:inline">
+                    Idea2Post Agent · V1.0.4 移动体验精调版
+                  </span>
                 </span>
               </div>
-              <p className="text-xs text-zinc-500">
+              <p className="mt-0.5 text-[11px] leading-snug text-zinc-500 sm:text-xs">
                 面向新手博主与中小电商卖家的知识库驱动型图文 & 配图词工作台
               </p>
             </div>
@@ -266,7 +283,7 @@ export default function HomePage() {
       <main className="mx-auto mt-6 grid max-w-7xl grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-12">
         {/* 左侧：需求配置区 */}
         <section className="lg:col-span-5">
-          <div className="sticky top-20 rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-studio">
+          <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-studio lg:sticky lg:top-20">
             {/* 1. 双模式切换 */}
             <div>
               <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-zinc-500">
@@ -551,7 +568,7 @@ export default function HomePage() {
         </section>
 
         {/* 右侧：Agent 工作流过程与输出区 */}
-        <section className="space-y-4 lg:col-span-7">
+        <section ref={outputSectionRef} className="space-y-4 lg:col-span-7">
           <WorkflowStepper
             activeStep={activeStep}
             isRunning={isRunning}

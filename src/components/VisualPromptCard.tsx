@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Image as ImageIcon, Sparkles } from "lucide-react";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import type { PlatformMode, VisualPromptSpec } from "@/types/workflow";
 
 interface VisualPromptCardProps {
@@ -11,14 +12,18 @@ interface VisualPromptCardProps {
 
 export function VisualPromptCard({ visual, mode }: VisualPromptCardProps) {
   const [copiedLang, setCopiedLang] = useState<"zh" | "en" | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const handleCopy = async (text: string, lang: "zh" | "en") => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
+      setCopyFailed(false);
       setCopiedLang(lang);
-      setTimeout(() => setCopiedLang(null), 1800);
-    } catch {
-      // Fallback ignored in sandboxed environments
+      setTimeout(() => setCopiedLang(null), 2000);
+    } else {
+      setCopiedLang(null);
+      setCopyFailed(true);
+      setTimeout(() => setCopyFailed(false), 3500);
     }
   };
 
@@ -99,15 +104,21 @@ export function VisualPromptCard({ visual, mode }: VisualPromptCardProps) {
 
         {/* 右侧：可直接复制的中文/英文提示词 */}
         <div className="flex flex-col gap-3 lg:col-span-8">
+          {copyFailed && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              当前浏览器限制自动复制，请长按下方提示词手动复制。
+            </div>
+          )}
+
           <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3">
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-zinc-800">
                 中文生图提示词（直接粘入即梦 AI / 豆包生图）
               </span>
               <button
                 type="button"
                 onClick={() => handleCopy(visual.chinesePrompt, "zh")}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
               >
                 {copiedLang === "zh" ? (
                   <>
@@ -128,14 +139,14 @@ export function VisualPromptCard({ visual, mode }: VisualPromptCardProps) {
           </div>
 
           <div className="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3">
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-semibold text-zinc-800">
                 英文生图提示词（适配 Midjourney / Flux）
               </span>
               <button
                 type="button"
                 onClick={() => handleCopy(visual.englishPrompt, "en")}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100"
               >
                 {copiedLang === "en" ? (
                   <>

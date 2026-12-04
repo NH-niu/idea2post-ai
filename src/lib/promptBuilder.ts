@@ -159,7 +159,7 @@ export function buildMessages(params: {
     "coverSubline": "封面副标题（14字内）",
     "layoutTip": "手机端构图建议（40字内）",
     "chinesePrompt": "即梦/豆包可直接用的中文生图提示词（85-130字）：【开头前15字必须写清用户产品的实体外观、材质与特写位置！】例如‘3:4竖版特写，一支简约防晒霜软管斜放在木质书桌中央偏下，旁挤出一抹水润乳液...’，严禁只写空桌面或照抄构图模板漏掉产品主角！随后写清自然光/棚拍光线、顶部30%干净留白、底部1/6避障与无文字贴纸。",
-    "englishPrompt": "Production-ready English prompt for Midjourney/Flux (40-60 words): MUST start with the concrete physical product subject and close-up placement (never an empty desk), followed by lighting, 3:4 framing, clean top 30% negative space, --ar 3:4, no text, no watermark.",
+    "englishPrompt": "Production-ready English prompt for Midjourney/Flux (40-60 words): MUST start with the concrete physical product subject and close-up placement (never an empty desk), followed by lighting, 3:4 framing, clean top 30% negative space, --ar 3:4, no text, no watermark. PURE ENGLISH ONLY (strictly zero Chinese characters).",
     "avoidTips": ["避坑提醒1（25字内）", "避坑提醒2（25字内）"]
   }
 }`.trim();
@@ -168,10 +168,10 @@ export function buildMessages(params: {
     mode === "xiaohongshu"
       ? `当前场景：小红书爆款图文。
 - 文案口吻：像真实普通学生或创作者口语分享，有具体生活细节、价格参照与 1 句克制的客观提醒（适合/不适合条件），禁止五段式 emoji 模板营销腔与“绝绝子/封神”等口癖；
-- 视觉配图词要求：chinesePrompt 与 englishPrompt 的第一句话必须先具体描绘用户产品的实体外观特写（例如防晒霜软管/耳机盒/笔记本特写及质地细节），桌面与窗光只是陪衬！必须同时满足【3:4 竖版手机原生生活实拍感、自然窗光、主体位于中下区、顶部 30% 净空留白放手写标题、底部 1/6 避开标题栏、禁止电商促销海报大字与爆炸贴纸】。`
+- 视觉配图词要求：chinesePrompt 与 englishPrompt 的第一句话必须先具体描绘用户产品的实体外观特写（例如防晒霜软管/耳机盒/笔记本特写及质地细节），桌面与窗光只是陪衬！必须同时满足【3:4 竖版手机原生生活实拍感、自然窗光、主体位于中下区、顶部 30% 净空留白放手写标题、底部 1/6 避开标题栏、禁止电商促销海报大字与爆炸贴纸】；且 englishPrompt 必须全纯英文，严禁夹杂任何中文字符。`
       : `当前场景：电商高转化卖点与主图。
 - 文案口吻：用 FABE 法则与使用成本算账，把参数翻译成“买家省心利益点+可验证证据位+客观使用边界”，打消低价疑虑；
-- 视觉配图词要求：chinesePrompt 与 englishPrompt 的第一句话必须先具体描绘用户产品的工业设计外观与材质特写！必须同时满足【适配手机信息流 108px 宽缩略图的极简商业棚拍主图、产品主体居中偏下占画面 55% 以上、柔和漫反射轮廓光+极简纯色或微渐变背景、顶部 30% 纯色净空放大号短标题、底部 1/6 避开平台价格标签、无杂乱角标贴纸】。`;
+- 视觉配图词要求：chinesePrompt 与 englishPrompt 的第一句话必须先具体描绘用户产品的工业设计外观与材质特写！必须同时满足【适配手机信息流 108px 宽缩略图的极简商业棚拍主图、产品主体居中偏下占画面 55% 以上、柔和漫反射轮廓光+极简纯色或微渐变背景、顶部 30% 纯色净空放大号短标题、底部 1/6 避开平台价格标签、无杂乱角标贴纸】；且 englishPrompt 必须全纯英文，严禁夹杂任何中文字符。`;
 
   if (!ragEnabled) {
     const systemPrompt = `你是中文新媒体与电商文案助手。请根据用户给的产品卖点和目标受众生成双版本完整文案和封面生图建议（正文需分 3-4 段，不可在正文结尾重复输出 #标签）。
