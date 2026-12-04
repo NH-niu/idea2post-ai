@@ -562,7 +562,11 @@ export default function HomePage() {
             </button>
 
             <p className="mt-2.5 text-center text-[11px] text-zinc-400">
-              已接入智谱免费 GLM-4-Flash-250414（15条公式RAG · 30项违禁词扫描与一键替换 · 45s超时保护）
+              {modelId === "glm-4-flash"
+                ? "当前路由：智谱免费 GLM-4-Flash-250414（15条公式RAG · 30项违禁词扫描与一键替换 · 45s超时保护）"
+                : modelId === "deepseek-v3"
+                  ? "当前路由：硅基流动 DeepSeek-V3（对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"
+                  : "当前路由：硅基流动 Qwen2.5-7B-Instruct（对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"}
             </p>
           </div>
         </section>
