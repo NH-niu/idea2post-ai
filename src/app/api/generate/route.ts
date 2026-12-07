@@ -117,6 +117,39 @@ function extractJsonObject(raw: string): Record<string, unknown> | null {
   return null;
 }
 
+const CJK_PROMPT_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/斜放在/g, " placed diagonally on "],
+  [/偏低|偏下/g, " lower-center "],
+  [/特写/g, " close-up "],
+  [/留白/g, " negative space "],
+  [/自然光/g, " natural light "],
+  [/无文字/g, " no text "],
+  [/高清/g, " high detail "],
+];
+
+function sanitizeEnglishPrompt(raw: string, mode: PlatformMode): string {
+  let cleaned = raw ?? "";
+  for (const [pattern, replacement] of CJK_PROMPT_REPLACEMENTS) {
+    cleaned = cleaned.replace(pattern, replacement);
+  }
+  cleaned = cleaned
+    .replace(/[，。、；：（）「」【】“”‘’！？]/g, ", ")
+    .replace(/[\u3400-\u9fff\uf900-\ufaff]+/g, " ")
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/(?:,\s*){2,}/g, ", ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s,]+|[\s,]+$/g, "")
+    .trim();
+
+  if (cleaned.length < 35) {
+    return mode === "xiaohongshu"
+      ? "3:4 vertical smartphone lifestyle photography featuring the everyday product in center-lower frame, soft natural window lighting, clean top 30% negative space for bold headline, bottom 1/6 unobstructed, no text, no watermark, --ar 3:4"
+      : "3:4 minimal studio product photography featuring the featured item in center-lower frame over 55% ratio, soft rim lighting, clean top 30% negative space, bottom 1/6 unobstructed, no text, no stickers, --ar 3:4";
+  }
+
+  return cleaned;
+}
+
 function buildFallbackVisualPrompt(
   mode: PlatformMode,
   sellingPoints: string
@@ -133,7 +166,7 @@ function buildFallbackVisualPrompt(
     layoutTip:
       "由于本次模型返回非标准 JSON，已自动保留完整文本并补充默认 3:4 安全构图参考。",
     chinesePrompt: `3:4竖版手机实拍照片，围绕“${shortTopic}”，干净自然光线，主体居中偏下占据画面50%以上，顶部留出干净留白区方便放大字标题，真实质感无杂乱促销贴纸。`,
-    englishPrompt: `3:4 vertical smartphone lifestyle photography featuring "${shortTopic}", soft natural lighting, main subject occupying over 50% in center-lower frame, clean negative space at top for bold headline, no clutter.`,
+    englishPrompt: `3:4 vertical smartphone lifestyle photography featuring the featured everyday product, soft natural lighting, main subject occupying over 50% in center-lower frame, clean negative space at top for bold headline, no clutter, --ar 3:4`,
     avoidTips: [
       "发布前建议手动核查正文里的具体功效与合规用词",
       "底部 1/6 留空避免被平台标题栏遮挡",
@@ -293,7 +326,10 @@ function cleanVariantBodyAndHashtags(
         coverSubline: String(vpRaw.coverSubline ?? fallbackVp.coverSubline),
         layoutTip: String(vpRaw.layoutTip ?? fallbackVp.layoutTip),
         chinesePrompt: String(vpRaw.chinesePrompt ?? fallbackVp.chinesePrompt),
-        englishPrompt: String(vpRaw.englishPrompt ?? fallbackVp.englishPrompt),
+        englishPrompt: sanitizeEnglishPrompt(
+          String(vpRaw.englishPrompt ?? fallbackVp.englishPrompt),
+          mode
+        ),
         avoidTips: Array.isArray(vpRaw.avoidTips)
           ? vpRaw.avoidTips.map((t) => String(t)).filter(Boolean).slice(0, 4)
           : fallbackVp.avoidTips,

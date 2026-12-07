@@ -530,8 +530,8 @@
       "id": "E01",
       "category": "虚假功效承诺",
       "subCategory": "功效虚假宣传",
-      "pattern": "根治|治愈|药效",
-      "displayWord": "根治",
+      "pattern": "根治|治愈|药效|专治",
+      "displayWord": "根治 / 治愈 / 专治 / 药效",
       "riskReason": "普通商品不得宣称疾病治疗功能；医疗、药品等也受严格广告审查和表述限制。",
       "safeReplacement": "不要换个近义词继续吹；删除治疗承诺，仅介绍批准或备案范围内用途",
       "autoReplaceText": "日常温和舒缓"
@@ -630,8 +630,8 @@
       "id": "X01",
       "category": "小红书营销/导流词",
       "subCategory": "营销表达风险",
-      "pattern": "闭眼入",
-      "displayWord": "闭眼入",
+      "pattern": "闭眼入|闭眼冲",
+      "displayWord": "闭眼入 / 闭眼冲",
       "riskReason": "不是已核实的官方独立违禁词；商家伪装素人、无条件强推或虚构体验时，可能涉及虚假低质营销。",
       "safeReplacement": "改为“适合〔人群〕；优点是〔事实〕，但〔不适用条件〕要先考虑”",
       "autoReplaceText": "按需放心选"
@@ -660,8 +660,8 @@
       "id": "X04",
       "category": "小红书营销/导流词",
       "subCategory": "明确导流风险",
-      "pattern": "加微信|微信聊|微信号",
-      "displayWord": "加微信 / 微信聊",
+      "pattern": "加微信|加微(?!笑|妙|弱|小|亮|暖|凉|风|量|商)|微信聊|微信号",
+      "displayWord": "加微信 / 加微 / 微信聊",
       "riskReason": "明示添加站外联系方式，属于交易导流细则重点治理行为。",
       "safeReplacement": "改为“请通过小红书店铺、站内客服或官方留资组件咨询”",
       "autoReplaceText": "站内交流"
