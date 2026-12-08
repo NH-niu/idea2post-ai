@@ -246,9 +246,9 @@ export default function HomePage() {
                   爆款工坊 AI
                 </h1>
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                  <span className="sm:hidden">V1.0.6</span>
+                  <span className="sm:hidden">V1.0.7</span>
                   <span className="hidden sm:inline">
-                    Idea2Post Agent · V1.0.6 多模型魔搭版
+                    Idea2Post Agent · V1.0.7 多模型魔搭版
                   </span>
                 </span>
               </div>

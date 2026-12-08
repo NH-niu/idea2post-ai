@@ -22,6 +22,7 @@ interface ProviderConfig {
   apiKey: string;
   candidateModels: string[];
   displayLabel: string;
+  providerTag: string;
   supportsJsonMode: boolean;
 }
 
@@ -53,18 +54,19 @@ function resolveProviderConfig(
       apiKey,
       candidateModels: candidates,
       displayLabel: "智谱免费 Flash（实时 API）",
+      providerTag: "智谱 API",
       supportsJsonMode: true,
     };
   }
 
-  const customIsMs = Boolean(custom && custom.startsWith("ms-"));
-  const customIsNonMs = Boolean(custom && !custom.startsWith("ms-"));
+  const customIsSf = Boolean(custom && custom.startsWith("sk-"));
+  const customIsMs = Boolean(custom && !customIsSf);
   const msKey = customIsMs
     ? custom!
-    : !customIsNonMs
+    : !customIsSf
       ? process.env.MODELSCOPE_API_KEY?.trim() || ""
       : "";
-  const sfKey = customIsNonMs
+  const sfKey = customIsSf
     ? custom!
     : process.env.SILICONFLOW_API_KEY?.trim() || "";
 
@@ -80,6 +82,7 @@ function resolveProviderConfig(
           "deepseek-ai/DeepSeek-V3.2",
         ],
         displayLabel: "DeepSeek-V3（魔搭免费 API）",
+        providerTag: "魔搭 API",
         supportsJsonMode: false,
       };
     }
@@ -93,6 +96,7 @@ function resolveProviderConfig(
         "Qwen/Qwen2.5-7B-Instruct",
       ],
       displayLabel: "Qwen-2.5（魔搭免费 API）",
+      providerTag: "魔搭 API",
       supportsJsonMode: false,
     };
   }
@@ -111,6 +115,7 @@ function resolveProviderConfig(
       apiKey: sfKey,
       candidateModels: ["deepseek-ai/DeepSeek-V3"],
       displayLabel: "DeepSeek-V3（实时 API）",
+      providerTag: "硅基流动",
       supportsJsonMode: false,
     };
   }
@@ -120,6 +125,7 @@ function resolveProviderConfig(
     apiKey: sfKey,
     candidateModels: ["Qwen/Qwen2.5-7B-Instruct"],
     displayLabel: "Qwen-2.5（实时 API）",
+    providerTag: "硅基流动",
     supportsJsonMode: false,
   };
 }
@@ -496,8 +502,7 @@ export async function POST(req: Request) {
         return NextResponse.json<GenerateApiErrorResponse>(
           {
             code: "UPSTREAM_ERROR",
-            error:
-              "API Key 鉴权失败或已失效，请检查对应模型平台控制台复制的完整密钥是否多余了空格。",
+            error: `[${provider.providerTag}] API Key 鉴权失败或已失效（HTTP ${response.status}），请检查对应平台控制台复制的完整密钥是否多余了空格，或核对账号绑定状态。`,
           },
           { status: 401 }
         );
@@ -507,6 +512,9 @@ export async function POST(req: Request) {
       const looksLikeModelIssue =
         lowerErr.includes("model") ||
         lowerErr.includes("1211") ||
+        lowerErr.includes("not found") ||
+        lowerErr.includes("not exist") ||
+        lowerErr.includes("unsupported") ||
         response.status === 404;
 
       if (!looksLikeModelIssue) {
@@ -517,8 +525,8 @@ export async function POST(req: Request) {
     if (!rawContent) {
       const msg =
         lastStatus === 429
-          ? "当前免费模型请求限流拥挤，请等待几秒后点击重试。"
-          : `大模型接口暂时返回异常（HTTP ${lastStatus}），请点击重试（不会用演示样例冒充结果）。`;
+          ? `[${provider.providerTag}] 当前免费模型请求限流拥挤（HTTP 429），请等待几秒后点击重试。`
+          : `[${provider.providerTag}] 大模型接口暂时返回异常（HTTP ${lastStatus}），请点击重试（不会用演示样例冒充结果）。`;
       return NextResponse.json<GenerateApiErrorResponse>(
         { code: "UPSTREAM_ERROR", error: msg },
         { status: 502 }
