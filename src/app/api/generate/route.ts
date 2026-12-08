@@ -57,12 +57,51 @@ function resolveProviderConfig(
     };
   }
 
-  const sfKey = custom || process.env.SILICONFLOW_API_KEY?.trim() || "";
+  const customIsMs = Boolean(custom && custom.startsWith("ms-"));
+  const customIsNonMs = Boolean(custom && !custom.startsWith("ms-"));
+  const msKey = customIsMs
+    ? custom!
+    : !customIsNonMs
+      ? process.env.MODELSCOPE_API_KEY?.trim() || ""
+      : "";
+  const sfKey = customIsNonMs
+    ? custom!
+    : process.env.SILICONFLOW_API_KEY?.trim() || "";
+
+  if (msKey) {
+    if (modelId === "deepseek-v3") {
+      return {
+        endpoint: "https://api-inference.modelscope.cn/v1/chat/completions",
+        apiKey: msKey,
+        candidateModels: [
+          "deepseek-ai/DeepSeek-V3.1",
+          "deepseek-ai/DeepSeek-V3",
+          "deepseek-ai/DeepSeek-V3-0324",
+          "deepseek-ai/DeepSeek-V3.2",
+        ],
+        displayLabel: "DeepSeek-V3（魔搭免费 API）",
+        supportsJsonMode: false,
+      };
+    }
+
+    return {
+      endpoint: "https://api-inference.modelscope.cn/v1/chat/completions",
+      apiKey: msKey,
+      candidateModels: [
+        "Qwen/Qwen2.5-72B-Instruct",
+        "Qwen/Qwen2.5-32B-Instruct",
+        "Qwen/Qwen2.5-7B-Instruct",
+      ],
+      displayLabel: "Qwen-2.5（魔搭免费 API）",
+      supportsJsonMode: false,
+    };
+  }
+
   if (!sfKey) {
     return {
       code: "MISSING_KEY",
       error:
-        "该对比模型需使用硅基流动（siliconflow.cn）免费 Key：请在部署平台环境变量配置 SILICONFLOW_API_KEY，或在高级设置里临时填入 Key，或先切回「智谱 GLM-4-Flash」。",
+        "该对比模型需配置魔搭（MODELSCOPE_API_KEY）或硅基流动（SILICONFLOW_API_KEY）免费密钥：请在部署平台环境变量配置，或在高级设置里临时填入 Key，或先切回「智谱 GLM-4-Flash」。",
     };
   }
 
@@ -458,7 +497,7 @@ export async function POST(req: Request) {
           {
             code: "UPSTREAM_ERROR",
             error:
-              "API Key 鉴权失败或已失效，请检查智谱控制台复制的完整密钥是否多余了空格。",
+              "API Key 鉴权失败或已失效，请检查对应模型平台控制台复制的完整密钥是否多余了空格。",
           },
           { status: 401 }
         );

@@ -246,9 +246,9 @@ export default function HomePage() {
                   爆款工坊 AI
                 </h1>
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                  <span className="sm:hidden">V1.0.5</span>
+                  <span className="sm:hidden">V1.0.6</span>
                   <span className="hidden sm:inline">
-                    Idea2Post Agent · V1.0.5 评测归因精调版
+                    Idea2Post Agent · V1.0.6 多模型魔搭版
                   </span>
                 </span>
               </div>
@@ -516,10 +516,10 @@ export default function HomePage() {
                         智谱 GLM-4-Flash（0元免费默认主线）
                       </option>
                       <option value="deepseek-v3">
-                        DeepSeek-V3（硅基流动对比评测组）
+                        DeepSeek-V3（魔搭/硅基强模型对比组）
                       </option>
                       <option value="qwen-2.5">
-                        Qwen-2.5（硅基流动对比评测组）
+                        Qwen-2.5（魔搭/硅基开源对比组）
                       </option>
                     </select>
                   </div>
@@ -565,8 +565,8 @@ export default function HomePage() {
               {modelId === "glm-4-flash"
                 ? "当前路由：智谱免费 GLM-4-Flash-250414（15条公式RAG · 30项违禁词扫描与一键替换 · 45s超时保护）"
                 : modelId === "deepseek-v3"
-                  ? "当前路由：硅基流动 DeepSeek-V3（对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"
-                  : "当前路由：硅基流动 Qwen2.5-7B-Instruct（对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"}
+                  ? "当前路由：DeepSeek-V3（魔搭免费 / 硅基对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"
+                  : "当前路由：Qwen-2.5（魔搭免费 / 硅基对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"}
             </p>
           </div>
         </section>
