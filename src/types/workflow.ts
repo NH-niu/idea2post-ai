@@ -1,6 +1,10 @@
 export type PlatformMode = "xiaohongshu" | "ecommerce";
 
-export type ModelOptionId = "glm-4-flash" | "deepseek-v3" | "qwen-2.5";
+export type ModelOptionId =
+  | "glm-4-flash"
+  | "glm-4.5-flash"
+  | "deepseek-v3"
+  | "qwen-2.5";
 
 export type RiskCategory =
   | "广告法极限词"

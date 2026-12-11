@@ -24,6 +24,8 @@ interface ProviderConfig {
   displayLabel: string;
   providerTag: string;
   supportsJsonMode: boolean;
+  disableThinking?: boolean;
+  zhipuDisableThinking?: boolean;
 }
 
 function resolveProviderConfig(
@@ -32,7 +34,7 @@ function resolveProviderConfig(
 ): ProviderConfig | GenerateApiErrorResponse {
   const custom = customApiKey?.trim();
 
-  if (modelId === "glm-4-flash") {
+  if (modelId === "glm-4-flash" || modelId === "glm-4.5-flash") {
     const apiKey = custom || process.env.ZHIPU_API_KEY?.trim() || "";
     if (!apiKey) {
       return {
@@ -41,6 +43,19 @@ function resolveProviderConfig(
           "尚未配置智谱免费 API Key：请在部署平台环境变量（或本地 .env.local）中配置 ZHIPU_API_KEY，或展开左侧「高级评测对比设置」临时粘贴 Key 测试。",
       };
     }
+
+    if (modelId === "glm-4.5-flash") {
+      return {
+        endpoint: "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        apiKey,
+        candidateModels: ["glm-4.5-flash", "glm-4-flash-250414"],
+        displayLabel: "智谱新一代 GLM-4.5-Flash（0元强对比组）",
+        providerTag: "智谱 API",
+        supportsJsonMode: true,
+        zhipuDisableThinking: true,
+      };
+    }
+
     const envModel = process.env.ZHIPU_MODEL?.trim();
     const candidates = Array.from(
       new Set([
@@ -76,14 +91,13 @@ function resolveProviderConfig(
         endpoint: "https://api-inference.modelscope.cn/v1/chat/completions",
         apiKey: msKey,
         candidateModels: [
-          "deepseek-ai/DeepSeek-V3.1",
-          "deepseek-ai/DeepSeek-V3",
-          "deepseek-ai/DeepSeek-V3-0324",
-          "deepseek-ai/DeepSeek-V3.2",
+          "deepseek-ai/DeepSeek-V4-Pro-0813",
+          "deepseek-ai/DeepSeek-V4.1-Flash-1017",
         ],
-        displayLabel: "DeepSeek-V3（魔搭免费 API）",
+        displayLabel: "DeepSeek-V4-Pro（魔搭免费 API）",
         providerTag: "魔搭 API",
         supportsJsonMode: false,
+        disableThinking: true,
       };
     }
 
@@ -91,13 +105,14 @@ function resolveProviderConfig(
       endpoint: "https://api-inference.modelscope.cn/v1/chat/completions",
       apiKey: msKey,
       candidateModels: [
-        "Qwen/Qwen2.5-72B-Instruct",
-        "Qwen/Qwen2.5-32B-Instruct",
-        "Qwen/Qwen2.5-7B-Instruct",
+        "Qwen/Qwen3.5-122B-A10B",
+        "Qwen/Qwen4-35B-A3B",
+        "Qwen/Qwen3.8-27B",
       ],
-      displayLabel: "Qwen-2.5（魔搭免费 API）",
+      displayLabel: "Qwen3.5-122B（魔搭免费 API）",
       providerTag: "魔搭 API",
       supportsJsonMode: false,
+      disableThinking: true,
     };
   }
 
@@ -105,7 +120,7 @@ function resolveProviderConfig(
     return {
       code: "MISSING_KEY",
       error:
-        "该对比模型需配置魔搭（MODELSCOPE_API_KEY）或硅基流动（SILICONFLOW_API_KEY）免费密钥：请在部署平台环境变量配置，或在高级设置里临时填入 Key，或先切回「智谱 GLM-4-Flash」。",
+        "该魔搭/硅基评测模型需在本地环境或展开「高级设置」填入自定义 Key 调用；公网线上体验请直接选用「智谱 GLM-4-Flash」或「智谱新一代 GLM-4.5-Flash」（0元免配 Key，稳定直连）。",
     };
   }
 
@@ -408,7 +423,9 @@ export async function POST(req: Request) {
   const audience = String(body.audience ?? "").trim();
   const ragEnabled = Boolean(body.ragEnabled);
   const modelId: ModelOptionId =
-    body.modelId === "deepseek-v3" || body.modelId === "qwen-2.5"
+    body.modelId === "glm-4.5-flash" ||
+    body.modelId === "deepseek-v3" ||
+    body.modelId === "qwen-2.5"
       ? body.modelId
       : "glm-4-flash";
 
@@ -469,10 +486,16 @@ export async function POST(req: Request) {
           { role: "user", content: userPrompt },
         ],
         temperature: ragEnabled ? 0.6 : 0.8,
-        max_tokens: 1550,
+        max_tokens: 1800,
       };
       if (provider.supportsJsonMode) {
         requestPayload.response_format = { type: "json_object" };
+      }
+      if (provider.disableThinking) {
+        requestPayload.enable_thinking = false;
+      }
+      if (provider.zhipuDisableThinking) {
+        requestPayload.thinking = { type: "disabled" };
       }
 
       const response = await fetch(provider.endpoint, {

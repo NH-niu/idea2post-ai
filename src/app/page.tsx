@@ -246,9 +246,9 @@ export default function HomePage() {
                   爆款工坊 AI
                 </h1>
                 <span className="shrink-0 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                  <span className="sm:hidden">V1.0.7</span>
+                  <span className="sm:hidden">V1.0.8</span>
                   <span className="hidden sm:inline">
-                    Idea2Post Agent · V1.0.7 多模型魔搭版
+                    Idea2Post Agent · V1.0.8 公测双模型版
                   </span>
                 </span>
               </div>
@@ -513,13 +513,16 @@ export default function HomePage() {
                       className="w-full rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-xs text-zinc-800 outline-none"
                     >
                       <option value="glm-4-flash">
-                        智谱 GLM-4-Flash（0元免费默认主线）
+                        智谱 GLM-4-Flash（0元默认主线 · 公网直连）
+                      </option>
+                      <option value="glm-4.5-flash">
+                        智谱新一代 GLM-4.5-Flash（0元强对比组 · 公网直连）
                       </option>
                       <option value="deepseek-v3">
-                        DeepSeek-V3（魔搭/硅基强模型对比组）
+                        DeepSeek-V4-Pro（魔搭评测组 · 需国内本地/自定义Key）
                       </option>
                       <option value="qwen-2.5">
-                        Qwen-2.5（魔搭/硅基开源对比组）
+                        Qwen3.5-122B（魔搭评测组 · 需国内本地/自定义Key）
                       </option>
                     </select>
                   </div>
@@ -564,9 +567,11 @@ export default function HomePage() {
             <p className="mt-2.5 text-center text-[11px] text-zinc-400">
               {modelId === "glm-4-flash"
                 ? "当前路由：智谱免费 GLM-4-Flash-250414（15条公式RAG · 30项违禁词扫描与一键替换 · 45s超时保护）"
-                : modelId === "deepseek-v3"
-                  ? "当前路由：DeepSeek-V3（魔搭免费 / 硅基对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"
-                  : "当前路由：Qwen-2.5（魔搭免费 / 硅基对比评测组 · 15条公式RAG · 30项违禁词扫描 · 45s超时保护）"}
+                : modelId === "glm-4.5-flash"
+                  ? "当前路由：智谱新一代 GLM-4.5-Flash（0元公网直连强对比组 · 15条公式RAG · 30项违禁词扫描）"
+                  : modelId === "deepseek-v3"
+                    ? "当前路由：DeepSeek-V4-Pro（魔搭国内/自定义Key评测组 · 15条公式RAG · 30项违禁词扫描）"
+                    : "当前路由：Qwen3.5-122B（魔搭国内/自定义Key评测组 · 15条公式RAG · 30项违禁词扫描）"}
             </p>
           </div>
         </section>
